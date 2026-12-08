@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es-UY">
 <head>
@@ -457,6 +458,7 @@ nav a.cur:after{scale:1 1}
  section{padding:56px 0}
  .tc{padding:18px}
 }
+.toast{pointer-events:none}
 </style>
 </head>
 <body>
@@ -515,7 +517,7 @@ nav a.cur:after{scale:1 1}
  <div class="sh"><h2>Cómo comprar</h2></div>
  <div class="spw"><div class="sp"><i id="spf"></i></div><span class="spc" id="spc"><svg class="ic"><use href="#car"/></svg></span></div><div class="steps">
 <div tabindex="0"><b>Elegí tus milanesas</b><span>Elegí cuántos kilos y agregalas.</span></div>
-<div tabindex="0"><b>Completá tus datos</b><span>Tu teléfono, zona y barrio.</span></div>
+<div tabindex="0"><b>Completá tus datos</b><span>Tu teléfono y la zona de entrega.</span></div>
 <div tabindex="0"><b>Revisá el resumen</b><span>Productos, cantidades y total.</span></div>
 <div tabindex="0"><b>Confirmá por WhatsApp</b><span>Mandanos tu ubicación y coordinamos.</span></div></div>
 </div></section>
@@ -558,10 +560,7 @@ nav a.cur:after{scale:1 1}
    <label class="fld" id="f-name">Nombre y apellido <em>(opcional)</em><input id="name" autocomplete="name"></label>
    <label class="fld" id="f-phone">Teléfono<input id="phone" type="tel" autocomplete="tel" placeholder="09X XXX XXX"><span class="err">Ingresá un teléfono válido.</span></label>
   </div>
-  <div class="two">
-   <label class="fld" id="f-zone">Zona de entrega<select id="zone"><option value="">Elegí una zona</option><option>Montevideo</option><option>Ciudad de la Costa</option></select><span class="err">Elegí una zona.</span></label>
-   <label class="fld" id="f-barrio">Barrio o localidad<input id="barrio"><span class="err">Indicá tu barrio.</span></label>
-  </div>
+  <label class="fld" id="f-zone">Zona de entrega<select id="zone"><option value="">Elegí una zona</option><option>Montevideo</option><option>Ciudad de la Costa</option></select><span class="err">Elegí una zona.</span></label>
   <div class="loc"><svg class="ic"><use href="#pin"/></svg><div><b>Enviá tu ubicación por WhatsApp</b><span>Cuando confirmes el pedido, mandanos tu ubicación en el chat para encontrarte fácil.</span></div></div>
   <label class="fld" id="payw">Método de pago<select id="pay"></select></label>
   <div class="sum" id="sum"></div>
@@ -671,7 +670,7 @@ $("#closeMod").onclick=()=>openMod(false);
 function renderSum(){const t=totals($("#zone").value);
  $("#sum").innerHTML=Object.keys(cart).map(i=>{const p=by(i);return `<div><span>${kg(cart[i])} · ${esc(p.n)}</span><span>${p.p==null?"a confirmar":fmt(p.p*cart[i])}</span></div>`}).join("")+lines(t)+`<div class="t"><span>Total</span><span>${fmt(t.total)}${t.pend?"+":""}</span></div>`}
 $("#zone").onchange=renderSum;
-const V={phone:v=>v.replace(/\D/g,"").length>=8,zone:v=>!!v,barrio:v=>v.trim().length>=2};
+const V={phone:v=>v.replace(/\D/g,"").length>=8,zone:v=>!!v};
 function validate(){let ok=true;for(const k in V){const good=V[k]($("#"+k).value);$("#f-"+k).classList.toggle("bad",!good);if(!good&&ok){ok=false;$("#"+k).focus()}}return ok}
 function waUrl(msg){const n=(CFG.whatsapp||"").replace(/\D/g,"");return (n?"https://wa.me/"+n:"https://wa.me/")+"?text="+encodeURIComponent(msg)}
 $("#send").onclick=()=>{
@@ -680,7 +679,7 @@ $("#send").onclick=()=>{
  const z=$("#zone").value,t=totals(z),b=$("#send");b.disabled=true;b.innerHTML="Preparando tu pedido…";
   const nm=$("#name").value.trim(),L=["¡Hola! 👋 Quiero hacer un pedido en "+CFG.brand+":","","🧾 *MI PEDIDO*"];
   Object.keys(cart).forEach(i=>{const p=by(i);L.push("• "+kg(cart[i])+" de "+p.n+(p.p==null?" (precio a confirmar)":" · "+fmt(p.p)+"/kg = "+fmt(p.p*cart[i])))});
-  L.push("","💰 *Subtotal:* "+fmt(t.sub)+(t.unp?" + productos a confirmar":""),"🛵 *Envío:* "+(t.ship==null?"a confirmar":fmt(t.ship)),"✅ *Total:* "+fmt(t.total)+(t.pend?" (a confirmar)":""),"","📍 *ENTREGA*","Zona: "+z,"Barrio/localidad: "+$("#barrio").value.trim(),"","👤 *MIS DATOS*");
+  L.push("","💰 *Subtotal:* "+fmt(t.sub)+(t.unp?" + productos a confirmar":""),"🛵 *Envío:* "+(t.ship==null?"a confirmar":fmt(t.ship)),"✅ *Total:* "+fmt(t.total)+(t.pend?" (a confirmar)":""),"","📍 *ENTREGA*","Zona: "+z,"","👤 *MIS DATOS*");
   if(nm)L.push("Nombre: "+nm);
   L.push("Teléfono: "+$("#phone").value.trim());
   if(CFG.payments.length>1)L.push("Pago: "+$("#pay").value);
@@ -748,7 +747,7 @@ P.filter(p=>p.cat==="pescado").forEach(p=>{IMG[p.id]=FP});
 $("#catalog").addEventListener("click",e=>{const im=e.target.closest(".th2 img");if(!im)return;const l=$("#lb2");l.querySelector("img").src=im.src;l.querySelector("span").textContent=im.closest(".card").querySelector("h4").textContent;l.classList.add("on")});
 $("#lb2").onclick=()=>$("#lb2").classList.remove("on");
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#lb2").classList.remove("on")});
-["phone","zone","barrio"].forEach(k=>["input","change"].forEach(ev=>$("#"+k).addEventListener(ev,()=>{if($("#f-"+k).classList.contains("bad")&&V[k]($("#"+k).value))$("#f-"+k).classList.remove("bad")})));
+["phone","zone"].forEach(k=>["input","change"].forEach(ev=>$("#"+k).addEventListener(ev,()=>{if($("#f-"+k).classList.contains("bad")&&V[k]($("#"+k).value))$("#f-"+k).classList.remove("bad")})));
 renderCat();renderCart();
 </script>
 </body>
